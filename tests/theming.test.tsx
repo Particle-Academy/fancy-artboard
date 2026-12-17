@@ -70,8 +70,11 @@ describe("tokens", () => {
       "--fa-dot-on": "rgba(60, 50, 40, 0.85)",
     };
 
+    // A value may read a kit-wide `--fancy-*` token; with nothing set it renders
+    // its fallback, which must still be the pre-token value.
+    const atFallback = viewport.replace(/var\(--fancy-[\w-]+,\s*([^()]+?)\)/g, "$1");
     for (const [token, value] of Object.entries(expected)) {
-      expect(viewport).toContain(`${token}: ${value}`);
+      expect(atFallback).toContain(`${token}: ${value}`);
     }
   });
 });

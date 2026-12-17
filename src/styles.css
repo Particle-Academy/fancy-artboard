@@ -12,8 +12,8 @@
    * These live on `.fa-viewport` rather than `:root` so the package themes only
    * itself and never reaches into a consumer's globals.
    */
-  --fa-bg: #f0eee9;
-  --fa-surface: #fff;
+  --fa-bg: var(--fancy-surface,#f0eee9);
+  --fa-surface: var(--fancy-surface,#fff);
   --fa-ink: rgba(60, 50, 40, 0.7);
   --fa-ink-strong: rgba(40, 30, 20, 0.85);
   --fa-ink-muted: rgba(60, 50, 40, 0.6);
@@ -66,8 +66,8 @@
  */
 @media (prefers-color-scheme: dark) {
   :root:not(.light):not([data-theme="light"]) .fa-viewport {
-    --fa-bg: #09090b;
-    --fa-surface: #18181b;
+    --fa-bg: var(--fancy-surface-dark,#09090b);
+    --fa-surface: var(--fancy-surface-dark,#18181b);
     --fa-ink: rgba(235, 230, 225, 0.72);
     --fa-ink-strong: rgba(245, 242, 238, 0.92);
     --fa-ink-muted: rgba(235, 230, 225, 0.55);
@@ -80,8 +80,8 @@
 
 .dark .fa-viewport,
 [data-theme="dark"] .fa-viewport {
-  --fa-bg: #09090b;
-  --fa-surface: #18181b;
+  --fa-bg: var(--fancy-surface-dark,#09090b);
+  --fa-surface: var(--fancy-surface-dark,#18181b);
   --fa-ink: rgba(235, 230, 225, 0.72);
   --fa-ink-strong: rgba(245, 242, 238, 0.92);
   --fa-ink-muted: rgba(235, 230, 225, 0.55);
