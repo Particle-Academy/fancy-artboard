@@ -199,6 +199,17 @@ function animatesUnsafeAttribute(el: Element): boolean {
 }
 
 /**
+ * Parse untrusted HTML into an inert `<body>`. The body is taken while the
+ * document is still empty: in Safari an element named "body" in the content
+ * answers for `document.body`, and the sanitizer would walk that instead.
+ */
+function parseInert(html: string): HTMLElement {
+  const root = new DOMParser().parseFromString("", "text/html").body;
+  root.innerHTML = html;
+  return root;
+}
+
+/**
  * Built-in sanitizer: strips active content and reports what it removed.
  *
  * Deliberately implemented here rather than delegating to react-fancy's
@@ -233,9 +244,14 @@ export function sanitizeHtmlWithReport(html: string): SanitizedHtmlResult {
   // either of those facts. If this ever stops being a sanitizer — if the parsed
   // document or the raw `html` reaches the DOM without the walk — the warning
   // becomes real and this comment is wrong.
-  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
-  const body = doc.body;
-  if (!body) return { html: "", removed: [{ kind: "unparsable", detail: "HTML could not be parsed." }] };
+  const body = parseInert(html);
+
+  // Forms go first: a form's fields answer for its DOM properties (`children`,
+  // `remove`), so nothing below may read a property of one.
+  for (const form of Array.from(body.querySelectorAll("form"))) {
+    removed.push({ kind: "element", detail: "<form>" });
+    Element.prototype.remove.call(form);
+  }
 
   const walk = (el: Element) => {
     for (const child of Array.from(el.children)) walk(child);
@@ -274,6 +290,12 @@ export function sanitizeHtmlWithReport(html: string): SanitizedHtmlResult {
   return { html: body.innerHTML, removed };
 }
 
+/** The element's children, even when a form field named "children" answers for them. */
+function childrenOf(el: Element): Element[] {
+  const { get } = Object.getOwnPropertyDescriptor(Element.prototype, "children")!;
+  return Array.from(get!.call(el) as HTMLCollection);
+}
+
 /** Measure a document fragment against the configured limits. */
 export function checkLimits(
   html: string,
@@ -288,16 +310,14 @@ export function checkLimits(
 
   if (typeof DOMParser === "undefined") return { ok: true };
 
-  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
-  const body = doc.body;
-  if (!body) return { ok: true };
+  const body = parseInert(html);
 
   let nodes = 0;
   let deepest = 0;
   const measure = (el: Element, depth: number) => {
     nodes++;
     if (depth > deepest) deepest = depth;
-    for (const child of Array.from(el.children)) measure(child, depth + 1);
+    for (const child of childrenOf(el)) measure(child, depth + 1);
   };
   for (const child of Array.from(body.children)) measure(child, 1);
 
