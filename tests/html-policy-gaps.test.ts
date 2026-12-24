@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { sanitizeHtmlWithReport } from "../src/html/policy";
+import { checkLimits, sanitizeHtmlWithReport } from "../src/html/policy";
 
 const clean = (html: string) => sanitizeHtmlWithReport(html).html;
 
@@ -33,5 +33,40 @@ describe("elements that hide markup from the sanitiser", () => {
     expect(out).toContain("<p>keep</p>");
     expect(out).not.toContain(`<${tag}`);
     expect(out).not.toContain("onerror=");
+  });
+});
+
+/** Names in the content can answer for DOM properties the sanitizer reads. */
+describe("elements named like DOM properties", () => {
+  it.each([
+    '<form name=body><input name=children><img src=x onerror="alert(1)"></form><p>keep</p>',
+    "<img name=body><p>keep</p>",
+  ])("is not steered by %s", (html) => {
+    // Safari's answer for `document.body`; jsdom and Chromium return the real one.
+    const original = Object.getOwnPropertyDescriptor(Document.prototype, "body")!;
+    Object.defineProperty(Document.prototype, "body", {
+      ...original,
+      get(this: Document) {
+        return this.querySelector('[name="body"]') ?? original.get!.call(this);
+      },
+    });
+    try {
+      expect(clean(html)).toContain("<p>keep</p>");
+      expect(clean(html)).not.toContain("onerror");
+    } finally {
+      Object.defineProperty(Document.prototype, "body", original);
+    }
+  });
+
+  it.each(["children", "remove", "attributes", "tagName"])("survives a form field named %s", (name) => {
+    const html = `<p>keep</p><form><input name="${name}"><img src=x onerror="alert(1)"></form>`;
+    const result = sanitizeHtmlWithReport(html);
+    expect(result.html).toBe("<p>keep</p>");
+    expect(result.removed).toEqual([{ kind: "element", detail: "<form>" }]);
+  });
+
+  it("counts the elements of a form that has a field named children", () => {
+    const html = `<form><input name="children">${"<b></b>".repeat(20)}</form>`;
+    expect(checkLimits(html, { maxNodes: 10 }).ok).toBe(false);
   });
 });

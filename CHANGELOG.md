@@ -18,7 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
-- **The built-in HTML sanitizer no longer misses three kinds of active content.**
+- **The built-in HTML sanitizer no longer misses four kinds of active content.**
+  In Safari, a piece could name an element `body` and hide a script from it.
   Blocked elements inside an `<svg>` (`<script>`, `<style>`, `<foreignObject>` and
   the rest) were kept, because SVG names are not upper case. `<noscript>` and
   similar elements could carry markup that only became active on the page. An SVG
