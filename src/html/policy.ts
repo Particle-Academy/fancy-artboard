@@ -161,6 +161,7 @@ function normalizeUrl(value: string): string {
     })
     .join("");
 }
+/** Upper case. SVG elements keep their own case, so compare with `toUpperCase()`. */
 const BLOCKED_TAGS = new Set([
   "SCRIPT",
   "IFRAME",
@@ -173,17 +174,36 @@ const BLOCKED_TAGS = new Set([
   "LINK",
   "STYLE",
   "FOREIGNOBJECT",
+  // Read as text on a page with scripting on and as markup by the parser here,
+  // so they can carry markup past this sanitizer.
+  "NOSCRIPT",
+  "NOEMBED",
+  "NOFRAMES",
+  "XMP",
+  "PLAINTEXT",
+  "TEMPLATE",
+  // Loads another document, like IFRAME.
+  "FRAME",
+  "FRAMESET",
 ]);
 const URL_ATTRS = ["href", "src", "action", "formaction", "xlink:href", "poster", "background"];
+
+/** `<animate>` and `<set>` can write a `javascript:` URL after sanitizing. */
+function animatesUnsafeAttribute(el: Element): boolean {
+  if (!/^(animate|set)$/i.test(el.tagName)) return false;
+  return Array.from(el.attributes).some((attr) => {
+    if (attr.name.toLowerCase() !== "attributename") return false;
+    const target = attr.value.trim().toLowerCase();
+    return EVENT_ATTR.test(target) || URL_ATTRS.includes(target);
+  });
+}
 
 /**
  * Built-in sanitizer: strips active content and reports what it removed.
  *
  * Deliberately implemented here rather than delegating to react-fancy's
- * `sanitizeHtml`, for two reasons — it must return a removal REPORT, and that
- * helper returns its input unchanged when `DOMParser` is unavailable, which
- * would silently pass raw agent HTML through during SSR. This one fails closed
- * instead (see `sanitizeHtmlWithReport`).
+ * `sanitizeHtml`: it must return a removal REPORT. Without a `DOMParser`
+ * (SSR) it fails closed and returns nothing.
  */
 export function sanitizeHtmlWithReport(html: string): SanitizedHtmlResult {
   const removed: SanitizedHtmlResult["removed"] = [];
@@ -220,7 +240,7 @@ export function sanitizeHtmlWithReport(html: string): SanitizedHtmlResult {
   const walk = (el: Element) => {
     for (const child of Array.from(el.children)) walk(child);
 
-    if (BLOCKED_TAGS.has(el.tagName)) {
+    if (BLOCKED_TAGS.has(el.tagName.toUpperCase()) || animatesUnsafeAttribute(el)) {
       removed.push({ kind: "element", detail: `<${el.tagName.toLowerCase()}>` });
       el.remove();
       return;
