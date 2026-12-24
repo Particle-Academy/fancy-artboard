@@ -14,6 +14,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-24
+
+### Security
+
+- **The built-in HTML sanitizer no longer misses three kinds of active content.**
+  Blocked elements inside an `<svg>` (`<script>`, `<style>`, `<foreignObject>` and
+  the rest) were kept, because SVG names are not upper case. `<noscript>` and
+  similar elements could carry markup that only became active on the page. An SVG
+  `<animate>` or `<set>` could write a `javascript:` link afterwards. All are
+  removed now and reported through `onViolation`. This affects pieces shown in the
+  `sanitize` mode; `sandbox` was not affected. **What to do:** upgrade. If a piece
+  you trust needs one of these, show it in `trusted` mode.
+
 ## [0.2.2] — 2026-07-28
 
 ### Changed

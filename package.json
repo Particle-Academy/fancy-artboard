@@ -1,6 +1,6 @@
 {
   "name": "@particle-academy/fancy-artboard",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Figma-style design canvas for Human+ UX \u2014 a pan/zoom ArtBoard of ArtPieces (image, HTML, or JSX). Agent-driveable and renderable inside a fancy-screens Screen.",
   "repository": {
     "type": "git",
@@ -38,7 +38,8 @@
   "files": [
     "dist",
     "docs",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "tsup",
