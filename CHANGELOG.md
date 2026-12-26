@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-26
+
 ### Changed
 
 - **The accent reads the kit's `--fancy-p-accent-500`.** `--fa-accent` (the drag and pending outlines, the focus ring) and `--fa-accent-soft` (the pending badge's fill) were a fixed terracotta, which is now the fallback. Setting `--fa-accent` or `--fa-accent-soft` yourself still wins. `--fa-accent-soft` is now written with `color-mix()`, which needs Chrome 111, Safari 16.2 or Firefox 113. **What to do:** normally nothing. With no token set every colour is the same, in light and dark. If your app already sets these tokens, look at a pending piece once after upgrading.
