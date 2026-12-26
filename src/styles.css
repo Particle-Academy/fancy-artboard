@@ -21,8 +21,8 @@
   --fa-hover-soft: rgba(0, 0, 0, 0.05);
   --fa-dot: rgba(120, 110, 100, 0.3);
   --fa-dot-on: rgba(60, 50, 40, 0.85);
-  --fa-accent: #c96442;
-  --fa-accent-soft: rgba(201, 100, 66, 0.92);
+  --fa-accent: var(--fancy-p-accent-500,#c96442);
+  --fa-accent-soft: color-mix(in srgb, var(--fancy-p-accent-500,#c96442) 92%, transparent);
   --fa-on-accent: #fff;
 
   position: relative;

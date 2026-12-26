@@ -79,6 +79,26 @@ describe("tokens", () => {
   });
 });
 
+describe("the accent follows the kit's accent scale", () => {
+  /** A `--fa-*` value as the browser computes it, with `accent` set or not. */
+  const computed = (token: string, accent?: string) =>
+    new RegExp(`${token}: ([^;]+);`).exec(ruleBody(".fa-viewport") ?? "")?.[1]
+      ?.replace(/var\(--fancy-p-accent-500,\s*([^()]+)\)/g, (_, fallback: string) => accent ?? fallback);
+
+  it("is the terracotta it always was with no token set", () => {
+    expect(computed("--fa-accent")).toBe("#c96442");
+    // 92% of an opaque colour mixed with transparent is that colour at 0.92 alpha:
+    // rgba(201, 100, 66, 0.92), the literal this replaced.
+    expect(computed("--fa-accent-soft")).toBe("color-mix(in srgb, #c96442 92%, transparent)");
+    expect([0xc9, 0x64, 0x42]).toEqual([201, 100, 66]);
+  });
+
+  it("moves the outline and the badge fill together when the token is set", () => {
+    expect(computed("--fa-accent", "#010203")).toBe("#010203");
+    expect(computed("--fa-accent-soft", "#010203")).toBe("color-mix(in srgb, #010203 92%, transparent)");
+  });
+});
+
 describe("dark mode is actually wired", () => {
   it("has a prefers-color-scheme block", () => {
     expect(css).toMatch(/@media\s*\(prefers-color-scheme:\s*dark\)/);
