@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const css = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
+const css = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8").replaceAll("\r\n", "\n"); // a Windows checkout has CRLF
 
 /** Extract one rule body by exact selector (first match). */
 function ruleBody(selector: string): string | null {
